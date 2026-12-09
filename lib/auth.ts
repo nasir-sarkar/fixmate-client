@@ -79,6 +79,12 @@ export const auth = betterAuth({
             },
         },
     },
+    session: {
+        cookieCache: {
+            enabled: true,
+            maxAge: 60,
+        },
+    },
     plugins: [jwt()],
     database: mongodbAdapter(db, {
         client,

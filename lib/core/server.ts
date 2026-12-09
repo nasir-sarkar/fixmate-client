@@ -1,26 +1,35 @@
+import { cache } from "react"
 import { auth } from "@/lib/auth"
 import { headers } from "next/headers"
 import { redirect } from "next/navigation"
 import { getDashboardPath } from "@/lib/routes"
 import type { UserRole } from "@/lib/types/user"
 
-export const getSession = async () => {
-    const session = await auth.api.getSession({
-        headers: await headers()
-    })
-    return session;
+// Retries once so a slow MongoDB connection on a serverless cold start does not crash the page.
+const withRetry = async <T>(task: () => Promise<T>): Promise<T> => {
+    try {
+        return await task()
+    } catch {
+        await new Promise((resolve) => setTimeout(resolve, 300))
+        return task()
+    }
 }
 
-export const getToken = async () => {
-    const session = await getSession();
+// cache() makes layout and page share one session lookup per request.
+export const getSession = cache(async () => {
+    const requestHeaders = await headers()
+    return withRetry(() => auth.api.getSession({ headers: requestHeaders }))
+})
+
+export const getToken = cache(async () => {
+    const session = await getSession()
     if (!session) {
-        redirect("/sign-in");
+        redirect("/sign-in")
     }
-    const { token } = await auth.api.getToken({
-        headers: await headers()
-    })
-    return token;
-}
+    const requestHeaders = await headers()
+    const { token } = await withRetry(() => auth.api.getToken({ headers: requestHeaders }))
+    return token
+})
 
 export const authFetch = async (api: string) => {
     const token = await getToken();
