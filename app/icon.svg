@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg"
+     width="4096" height="4096" viewBox="0 0 173 173">
+  <title>Blue hexagon with circular cutout</title>
+  <path
+    fill="#2936CA"
+    fill-rule="evenodd"
+    d="M 89 2
+       L 163 44
+       L 163 129
+       L 89 171
+       L 16 129
+       L 16 44
+       Z
+       M 122 86.5
+       A 33 33 0 1 1 56 86.5
+       A 33 33 0 1 1 122 86.5
+       Z"/>
+</svg>
